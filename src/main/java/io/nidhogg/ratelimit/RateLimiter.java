@@ -1,6 +1,5 @@
 package io.nidhogg.ratelimit;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.function.LongSupplier;
 
@@ -22,7 +21,7 @@ public final class RateLimiter {
     public RateLimiter(int maxKeys,LongSupplier clock){if(maxKeys<1||maxKeys>1_000_000)throw new IllegalArgumentException("maxKeys out of range");this.maxKeys=maxKeys;this.clock=Objects.requireNonNull(clock);}
     private static Bucket refill(Bucket b,long now){long elapsed=Math.max(0,now-b.time);return new Bucket(b.policy,Math.min(b.policy.capacity,b.tokens+elapsed/1e9*b.policy.tokensPerSecond),now);}
     public synchronized Decision acquire(Quota... requested){
-        if(requested.length==0||requested.length>32)throw new IllegalArgumentException("Supply 1..32 distinct quotas");
+        if(requested==null||requested.length==0||requested.length>32)throw new IllegalArgumentException("Supply 1..32 distinct quotas");
         var keys=new HashSet<String>();int missing=0;long now=clock.getAsLong();
         for(Quota q:requested){Objects.requireNonNull(q);if(!keys.add(q.key))throw new IllegalArgumentException("Duplicate quota key");Bucket b=buckets.get(q.key);if(b==null)missing++;else if(!b.policy.equals(q.policy))throw new IllegalArgumentException("Policy changed for existing key");}
         if(buckets.size()+missing>maxKeys){
