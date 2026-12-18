@@ -1,0 +1,16 @@
+name: Java checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sh build.sh
+      - run: javac --release 17 -cp build -d build src/test/java/io/nidhogg/ratelimit/RateLimiterChecks.java
+      - run: java -cp build io.nidhogg.ratelimit.RateLimiterChecks
