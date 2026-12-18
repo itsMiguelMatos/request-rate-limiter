@@ -19,7 +19,7 @@ public final class RateLimiter {
     private final LongSupplier clock;
     public RateLimiter(int maxKeys){this(maxKeys,System::nanoTime);}
     public RateLimiter(int maxKeys,LongSupplier clock){if(maxKeys<1||maxKeys>1_000_000)throw new IllegalArgumentException("maxKeys out of range");this.maxKeys=maxKeys;this.clock=Objects.requireNonNull(clock);}
-    private static Bucket refill(Bucket b,long now){long elapsed=Math.max(0,now-b.time);return new Bucket(b.policy,Math.min(b.policy.capacity,b.tokens+elapsed/1e9*b.policy.tokensPerSecond),now);}
+    private static Bucket refill(Bucket b,long now){long elapsed=now-b.time;if(elapsed<=0)return b;return new Bucket(b.policy,Math.min(b.policy.capacity,b.tokens+elapsed/1e9*b.policy.tokensPerSecond),now);}
     public synchronized Decision acquire(Quota... requested){
         if(requested==null||requested.length==0||requested.length>32)throw new IllegalArgumentException("Supply 1..32 distinct quotas");
         var keys=new HashSet<String>();int missing=0;long now=clock.getAsLong();
